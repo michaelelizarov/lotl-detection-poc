@@ -1,0 +1,21 @@
+username,full_name,department,privilege,account_age_days,is_service_account,is_new_account,primary_host,risk_modifier
+admin.david,David Cohen,IT,domain_admin,1825,false,false,WS001,0.5
+admin.sarah,Sarah Levi,IT,domain_admin,1460,false,false,WS002,0.5
+it.michael,Michael Rosen,IT,local_admin,730,false,false,WS001,0.3
+it.rachel,Rachel Ben-David,IT,local_admin,365,false,false,WS002,0.3
+svc_backup,Backup Service,IT,service_account,1095,true,false,FILE01,0.4
+svc_monitor,Monitoring Service,IT,service_account,730,true,false,APP01,0.4
+svc_sql,SQL Service,IT,service_account,1460,true,false,SQL01,0.4
+user.yael,Yael Mizrachi,Finance,standard,540,false,false,WS003,0.0
+user.amit,Amit Goldberg,Finance,standard,420,false,false,WS004,0.0
+user.noa,Noa Shapiro,HR,standard,365,false,false,WS005,0.0
+user.oren,Oren Katz,HR,standard,180,false,false,WS006,0.0
+user.maya,Maya Avraham,Engineering,standard,730,false,false,WS007,0.0
+user.eli,Eli Peretz,Engineering,standard,545,false,false,WS008,0.0
+user.dana,Dana Friedman,Engineering,standard,400,false,false,WS009,0.0
+user.ron,Ron Levy,Engineering,standard,200,false,false,WS010,0.0
+exec.ceo,Avi Stern,Executive,standard,2190,false,false,WS011,0.0
+user.tal,Tal Baruch,Sales,standard,300,false,false,WS012,0.0
+user.shir,Shir Cohen,Sales,standard,150,false,false,WS013,0.0
+user.lior,Lior Golan,Marketing,standard,90,false,false,WS014,0.0
+user.chen,Chen Dahan,Marketing,standard,14,false,true,WS015,0.0

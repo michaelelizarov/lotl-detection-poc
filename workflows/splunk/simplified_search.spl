@@ -1,0 +1,43 @@
+| =========================================================================
+| LOTL Detection POC - Simplified Splunk Search (LOLBin Filter Only)
+| =========================================================================
+| Purpose: Identify LOLBin executions and forward to n8n for full analysis
+| All enrichment checks (2-12) are performed by n8n workflow
+| =========================================================================
+
+| -------------------------------------------------------------------------
+| OPTION 1: For Testing with CSV Data (POC)
+| -------------------------------------------------------------------------
+| inputlookup sysmon_events.csv
+| eval binary_name = lower(mvindex(split(Image, "\\"), -1))
+| lookup lolbins.csv binary_name OUTPUT category as lolbin_category, risk_base
+| where isnotnull(lolbin_category)
+| table _time, host, User, Image, binary_name, lolbin_category, risk_base, CommandLine, ParentImage, OriginalFileName, ProcessId, ParentProcessId, IntegrityLevel, CurrentDirectory
+
+| -------------------------------------------------------------------------
+| OPTION 2: For Production with Live Sysmon Data
+| -------------------------------------------------------------------------
+index=lotl_poc sourcetype=XmlWinEventLog:Microsoft-Windows-Sysmon/Operational EventCode=1
+| eval binary_name = lower(mvindex(split(Image, "\\"), -1))
+| lookup lolbins.csv binary_name OUTPUT category as lolbin_category, risk_base
+| where isnotnull(lolbin_category)
+| table _time, host, User, Image, binary_name, lolbin_category, risk_base, CommandLine, ParentImage, OriginalFileName, ProcessId, ParentProcessId, IntegrityLevel, CurrentDirectory
+
+| -------------------------------------------------------------------------
+| Fields Sent to n8n Webhook:
+| -------------------------------------------------------------------------
+| _time              : Event timestamp
+| host               : Hostname where execution occurred
+| User               : User account that executed the process
+| Image              : Full path to the executed binary
+| binary_name        : Extracted binary name (lowercase)
+| lolbin_category    : Category from lolbins.csv (download, execution, etc.)
+| risk_base          : Base risk score from lolbins.csv
+| CommandLine        : Full command line arguments
+| ParentImage        : Parent process full path
+| OriginalFileName   : Original filename from PE header (for rename detection)
+| ProcessId          : Process ID
+| ParentProcessId    : Parent Process ID
+| IntegrityLevel     : Process integrity level
+| CurrentDirectory   : Working directory at execution time
+| -------------------------------------------------------------------------

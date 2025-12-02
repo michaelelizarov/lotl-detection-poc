@@ -1,0 +1,819 @@
+{
+    "title": "🛡️ LOTL Attack Detection Dashboard",
+    "description": "Living Off the Land Binary (LOLBin) Attack Monitoring - Real-time threat detection and incident response",
+    "inputs": {
+        "input_host": {
+            "dataSources": {
+                "primary": "ds_host_dropdown"
+            },
+            "options": {
+                "defaultValue": "*",
+                "items": [
+                    {
+                        "label": "All Hosts",
+                        "value": "*"
+                    }
+                ],
+                "token": "host_filter"
+            },
+            "title": "Host",
+            "type": "input.dropdown"
+        },
+        "input_severity": {
+            "options": {
+                "defaultValue": "*",
+                "items": [
+                    {
+                        "label": "All",
+                        "value": "*"
+                    },
+                    {
+                        "label": "Critical",
+                        "value": "CRITICAL"
+                    },
+                    {
+                        "label": "High",
+                        "value": "HIGH"
+                    },
+                    {
+                        "label": "Medium",
+                        "value": "MEDIUM"
+                    }
+                ],
+                "token": "severity_filter"
+            },
+            "title": "Severity",
+            "type": "input.dropdown"
+        },
+        "input_time_range": {
+            "options": {
+                "defaultValue": "-24h@h,now",
+                "token": "time_range"
+            },
+            "title": "Time Range",
+            "type": "input.timerange"
+        }
+    },
+    "defaults": {
+        "dataSources": {
+            "ds.search": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "-24h@h",
+                        "latest": "now"
+                    }
+                }
+            }
+        },
+        "visualizations": {
+            "global": {
+                "showLastUpdated": false,
+                "showProgressBar": false
+            }
+        }
+    },
+    "visualizations": {
+        "viz_affected_users": {
+            "context": {
+                "CumulativeRiskFormatConfig": {
+                    "number": {
+                        "thousandSeparated": true
+                    }
+                },
+                "CumulativeRiskGradientConfig": {
+                    "colors": [
+                        "#53a051",
+                        "#f8be34",
+                        "#dc4e41"
+                    ],
+                    "stops": [
+                        0,
+                        500,
+                        2000
+                    ]
+                }
+            },
+            "dataSources": {
+                "primary": "ds_affected_users"
+            },
+            "options": {
+                "columnFormat": {
+                    "Cumulative Risk": {
+                        "data": "> table | seriesByName('Cumulative Risk') | formatByType(CumulativeRiskFormatConfig)",
+                        "rowColors": "> table | seriesByName('Cumulative Risk') | gradient(CumulativeRiskGradientConfig)"
+                    }
+                },
+                "count": 10,
+                "dataOverlayMode": "none",
+                "drilldown": "cell",
+                "showRowNumbers": false
+            },
+            "title": "👥 Affected Users Summary",
+            "type": "splunk.table"
+        },
+        "viz_alert_details": {
+            "context": {
+                "ActionColorConfig": {
+                    "ALERT": "#f8be34",
+                    "ESCALATE_IR": "#dc4e41",
+                    "LOG": "#53a051"
+                },
+                "ActionColumnFormatEditorConfig": {
+                    "string": {}
+                },
+                "RiskScoreColorConfig": {
+                    "colors": [
+                        "#53a051",
+                        "#f8be34",
+                        "#dc4e41"
+                    ],
+                    "stops": [
+                        0,
+                        200,
+                        400
+                    ]
+                },
+                "RiskScoreColumnFormatEditorConfig": {
+                    "number": {
+                        "thousandSeparated": true
+                    }
+                },
+                "SeverityColorConfig": {
+                    "CRITICAL": "#dc4e41",
+                    "HIGH": "#f1813f",
+                    "LOW": "#53a051",
+                    "MEDIUM": "#f8be34"
+                },
+                "SeverityColumnFormatEditorConfig": {
+                    "string": {}
+                }
+            },
+            "dataSources": {
+                "primary": "ds_alert_details"
+            },
+            "options": {
+                "columnFormat": {
+                    "Action": {
+                        "data": "> table | seriesByName('Action') | formatByType(ActionColumnFormatEditorConfig)",
+                        "rowBackgroundColors": "> table | seriesByName('Action') | matchValue(ActionColorConfig)"
+                    },
+                    "Risk Score": {
+                        "data": "> table | seriesByName('Risk Score') | formatByType(RiskScoreColumnFormatEditorConfig)",
+                        "rowColors": "> table | seriesByName('Risk Score') | gradient(RiskScoreColorConfig)"
+                    },
+                    "Severity": {
+                        "data": "> table | seriesByName('Severity') | formatByType(SeverityColumnFormatEditorConfig)",
+                        "rowBackgroundColors": "> table | seriesByName('Severity') | matchValue(SeverityColorConfig)"
+                    }
+                },
+                "count": 20,
+                "dataOverlayMode": "none",
+                "drilldown": "row",
+                "showRowNumbers": false,
+                "tableFormat": {
+                    "headerBackgroundColor": "#1a1c21",
+                    "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+                    "rowColors": "> table | seriesByIndex(0) | pick(tableRowColorsByBackgroundColor)"
+                }
+            },
+            "title": "📋 Alert Details",
+            "type": "splunk.table"
+        },
+        "viz_attack_categories": {
+            "dataSources": {
+                "primary": "ds_attack_categories"
+            },
+            "options": {
+                "dataValuesDisplay": "all",
+                "legendDisplay": "off",
+                "seriesColors": [
+                    "#f1813f"
+                ],
+                "xAxisTitleText": "Category",
+                "xAxisVisibility": "show",
+                "yAxisTitleText": "Count",
+                "yAxisVisibility": "show"
+            },
+            "title": "📊 Attack Categories",
+            "type": "splunk.bar"
+        },
+        "viz_attack_timeline": {
+            "dataSources": {
+                "primary": "ds_attack_timeline"
+            },
+            "options": {
+                "legendDisplay": "bottom",
+                "nullValueDisplay": "zero",
+                "seriesColors": [
+                    "#dc4e41",
+                    "#f8be34",
+                    "#006d9c",
+                    "#53a051"
+                ],
+                "stackMode": "stacked",
+                "xAxisTitleText": "Time",
+                "xAxisVisibility": "show",
+                "yAxisTitleText": "Event Count",
+                "yAxisVisibility": "show"
+            },
+            "title": "📈 Attack Timeline",
+            "type": "splunk.area"
+        },
+        "viz_attacks_by_hour": {
+            "dataSources": {
+                "primary": "ds_attacks_by_hour"
+            },
+            "options": {
+                "dataValuesDisplay": "minmax",
+                "legendDisplay": "off",
+                "seriesColors": [
+                    "#f8be34"
+                ],
+                "xAxisTitleText": "Hour (24h)",
+                "xAxisVisibility": "show",
+                "yAxisTitleText": "Attack Count",
+                "yAxisVisibility": "show"
+            },
+            "title": "⏰ Attacks by Hour of Day",
+            "type": "splunk.column"
+        },
+        "viz_avg_risk": {
+            "dataSources": {
+                "primary": "ds_avg_risk"
+            },
+            "options": {
+                "backgroundColor": "transparent",
+                "majorColor": "#f1813f",
+                "sparklineDisplay": "off",
+                "trendDisplay": "off"
+            },
+            "title": "⚠️ Avg Risk Score",
+            "type": "splunk.singlevalue"
+        },
+        "viz_compromised_users": {
+            "dataSources": {
+                "primary": "ds_compromised_users"
+            },
+            "options": {
+                "backgroundColor": "transparent",
+                "majorColor": "#f8be34",
+                "sparklineDisplay": "off",
+                "trendDisplay": "off",
+                "unit": "users",
+                "unitPosition": "after"
+            },
+            "title": "👤 Compromised Users",
+            "type": "splunk.singlevalue"
+        },
+        "viz_critical_alerts": {
+            "dataSources": {
+                "primary": "ds_critical_alerts"
+            },
+            "options": {
+                "backgroundColor": "transparent",
+                "majorColor": "#dc4e41",
+                "sparklineDisplay": "off",
+                "trendDisplay": "off",
+                "unit": "alerts",
+                "unitPosition": "after"
+            },
+            "title": "🚨 Critical Alerts (24h)",
+            "type": "splunk.singlevalue"
+        },
+        "viz_incident_banner": {
+            "options": {
+                "fontColor": "#ffffff",
+                "markdown": "## ⚠️ ACTIVE INCIDENT\n\n**Multiple LOTL attacks detected on DC01 using certutil.exe to download payloads from evil.com**\n\n---\n\n### 🔍 Quick Investigation Links\n\n- **[DC01 Full Logs](/app/search/search?q=index=security%20host=DC01)** — All security events from affected host\n\n- **[Admin Activity](/app/search/search?q=index=security%20user=*administrator*)** — Administrator account activity\n\n- **[Certutil Usage](/app/search/search?q=index=security%20certutil)** — All certutil.exe executions\n\n- **[Network Connections](/app/search/search?q=index=security%20dest_ip=*%20host=DC01)** — Outbound connections from DC01\n\n- **[Payload Execution](/app/search/search?q=index=security%20process_name=payload.exe)** — Search for executed payloads"
+            },
+            "type": "splunk.markdown"
+        },
+        "viz_lolbin_usage": {
+            "dataSources": {
+                "primary": "ds_lolbin_usage"
+            },
+            "options": {
+                "dataValuesDisplay": "all",
+                "legendDisplay": "off",
+                "seriesColors": [
+                    "#dc4e41"
+                ],
+                "xAxisTitleText": "Binary",
+                "xAxisVisibility": "show",
+                "yAxisTitleText": "Event Count",
+                "yAxisVisibility": "show"
+            },
+            "title": "🔧 LOLBin Usage by Binary",
+            "type": "splunk.bar"
+        },
+        "viz_malicious_urls": {
+            "context": {
+                "OccurrencesFormatConfig": {
+                    "number": {
+                        "thousandSeparated": true
+                    }
+                },
+                "OccurrencesGradientConfig": {
+                    "colors": [
+                        "#53a051",
+                        "#f8be34",
+                        "#dc4e41"
+                    ],
+                    "stops": [
+                        0,
+                        3,
+                        10
+                    ]
+                }
+            },
+            "dataSources": {
+                "primary": "ds_malicious_urls"
+            },
+            "options": {
+                "columnFormat": {
+                    "Occurrences": {
+                        "data": "> table | seriesByName('Occurrences') | formatByType(OccurrencesFormatConfig)",
+                        "rowColors": "> table | seriesByName('Occurrences') | gradient(OccurrencesGradientConfig)"
+                    }
+                },
+                "count": 10,
+                "dataOverlayMode": "none",
+                "drilldown": "none",
+                "showRowNumbers": false
+            },
+            "title": "🌐 Malicious URLs/Domains Detected",
+            "type": "splunk.table"
+        },
+        "viz_max_risk": {
+            "dataSources": {
+                "primary": "ds_max_risk"
+            },
+            "options": {
+                "backgroundColor": "transparent",
+                "majorColor": "#dc4e41",
+                "sparklineDisplay": "off",
+                "trendDisplay": "off"
+            },
+            "title": "🔴 Max Risk Score",
+            "type": "splunk.singlevalue"
+        },
+        "viz_mitre_table": {
+            "context": {
+                "OccurrencesColorConfig": {
+                    "colors": [
+                        "#53a051",
+                        "#f8be34",
+                        "#dc4e41"
+                    ],
+                    "stops": [
+                        0,
+                        5,
+                        20
+                    ]
+                },
+                "OccurrencesColumnFormatEditorConfig": {
+                    "number": {
+                        "thousandSeparated": true,
+                        "unitPosition": "after"
+                    }
+                }
+            },
+            "dataSources": {
+                "primary": "ds_mitre_techniques"
+            },
+            "options": {
+                "columnFormat": {
+                    "Occurrences": {
+                        "data": "> table | seriesByName('Occurrences') | formatByType(OccurrencesColumnFormatEditorConfig)",
+                        "rowColors": "> table | seriesByName('Occurrences') | gradient(OccurrencesColorConfig)"
+                    }
+                },
+                "count": 10,
+                "dataOverlayMode": "none",
+                "drilldown": "none",
+                "showRowNumbers": false,
+                "tableFormat": {
+                    "headerBackgroundColor": "#1a1c21",
+                    "rowBackgroundColors": "> table | seriesByIndex(0) | pick(tableAltRowBackgroundColorsByBackgroundColor)",
+                    "rowColors": "> table | seriesByIndex(0) | pick(tableRowColorsByBackgroundColor)"
+                }
+            },
+            "title": "🗺️ MITRE ATT&CK Techniques Detected",
+            "type": "splunk.table"
+        },
+        "viz_parent_process": {
+            "dataSources": {
+                "primary": "ds_parent_process"
+            },
+            "options": {
+                "legendDisplay": "right",
+                "seriesColors": [
+                    "#006d9c",
+                    "#53a051",
+                    "#f8be34",
+                    "#dc4e41"
+                ],
+                "showDonutHole": true
+            },
+            "title": "🖥️ Parent Process Analysis",
+            "type": "splunk.pie"
+        },
+        "viz_risk_breakdown": {
+            "dataSources": {
+                "primary": "ds_risk_breakdown"
+            },
+            "options": {
+                "dataValuesDisplay": "all",
+                "legendDisplay": "off",
+                "orientation": "horizontal",
+                "seriesColors": [
+                    "#006d9c"
+                ],
+                "xAxisTitleText": "Risk Factor",
+                "xAxisVisibility": "show",
+                "yAxisTitleText": "Average Score",
+                "yAxisVisibility": "show"
+            },
+            "title": "📉 Risk Factor Breakdown",
+            "type": "splunk.bar"
+        },
+        "viz_risk_distribution": {
+            "dataSources": {
+                "primary": "ds_risk_distribution"
+            },
+            "options": {
+                "legendDisplay": "right",
+                "seriesColors": [
+                    "#53a051",
+                    "#f8be34",
+                    "#f1813f",
+                    "#dc4e41"
+                ],
+                "showDonutHole": false
+            },
+            "title": "🎚️ Risk Score Distribution",
+            "type": "splunk.pie"
+        },
+        "viz_unique_hosts": {
+            "dataSources": {
+                "primary": "ds_unique_hosts"
+            },
+            "options": {
+                "backgroundColor": "transparent",
+                "majorColor": "#f8be34",
+                "sparklineDisplay": "off",
+                "trendDisplay": "off",
+                "unit": "hosts",
+                "unitPosition": "after"
+            },
+            "title": "🎯 Unique Hosts Affected",
+            "type": "splunk.singlevalue"
+        }
+    },
+    "dataSources": {
+        "ds_affected_users": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| stats count sum(total_risk) as cumulative_risk dc(host) as hosts_affected values(binary) as binaries_used by user\n| sort -cumulative_risk\n| rename user as \"User\", count as \"Alert Count\", cumulative_risk as \"Cumulative Risk\", hosts_affected as \"Hosts Affected\", binaries_used as \"LOLBins Used\"",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_alert_details": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| table _time, severity, host, user, binary, category, total_risk, command_line, parent_process, action\n| sort -_time\n| rename _time as \"Time\", severity as \"Severity\", host as \"Host\", user as \"User\", binary as \"Binary\", category as \"Category\", total_risk as \"Risk Score\", command_line as \"Command Line\", parent_process as \"Parent Process\", action as \"Action\"",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_attack_categories": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| stats count by category\n| sort -count",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_attack_timeline": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| timechart span=5m count by binary",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_attacks_by_hour": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| eval hour=strftime(_time, \"%H\")\n| stats count by hour\n| sort hour",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_avg_risk": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\"\n| stats avg(total_risk) as avg_risk\n| eval avg_risk=round(avg_risk,0)",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_compromised_users": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\"\n| stats dc(user) as unique_users",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_critical_alerts": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"CRITICAL\"\n| stats count",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_host_dropdown": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result | dedup host | table host",
+                "queryParameters": {
+                    "earliest": "-24h@h",
+                    "latest": "now"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_lolbin_usage": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| stats count sum(total_risk) as total_risk by binary\n| sort -count",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_malicious_urls": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| rex field=command_line \"(?:https?:\\/\\/)(?<extracted_domain>[^\\s\\/]+)\"\n| search extracted_domain=*\n| stats count first(host) as first_host first(_time) as first_seen last(_time) as last_seen by extracted_domain\n| sort -count\n| eval first_seen=strftime(first_seen, \"%Y-%m-%d %H:%M:%S\")\n| eval last_seen=strftime(last_seen, \"%Y-%m-%d %H:%M:%S\")\n| rename extracted_domain as \"Malicious URL/Domain\", count as \"Occurrences\", first_host as \"First Seen Host\", first_seen as \"First Seen\", last_seen as \"Last Seen\"",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_max_risk": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\"\n| stats max(total_risk) as max_risk",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_mitre_techniques": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| spath path=matched_signatures{} output=sig_array\n| mvexpand sig_array\n| spath input=sig_array path=mitre output=mitre_id\n| spath input=sig_array path=name output=sig_name\n| search mitre_id=*\n| stats count values(sig_name) as signatures by mitre_id\n| eval technique=case(\n    mitre_id=\"T1105\", \"T1105 - Ingress Tool Transfer\",\n    mitre_id=\"T1140\", \"T1140 - Deobfuscate/Decode Files\",\n    mitre_id=\"T1059\", \"T1059 - Command and Scripting Interpreter\",\n    mitre_id=\"T1218\", \"T1218 - System Binary Proxy Execution\",\n    1=1, mitre_id)\n| table technique, signatures, count\n| sort -count\n| rename technique as \"MITRE Technique\", signatures as \"Detection Signatures\", count as \"Occurrences\"",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_parent_process": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| stats count by parent_process\n| sort -count",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_risk_breakdown": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| spath path=risk_breakdown.signature output=sig_score\n| spath path=risk_breakdown.host output=host_score\n| spath path=risk_breakdown.time output=time_score\n| spath path=risk_breakdown.baseline output=baseline_score\n| spath path=risk_breakdown.base output=base_score\n| stats \n    avg(sig_score) as \"Signature\",\n    avg(host_score) as \"Host\",\n    avg(time_score) as \"Time\",\n    avg(baseline_score) as \"Baseline\",\n    avg(base_score) as \"Base\"\n| transpose\n| rename column as \"Risk Factor\", \"row 1\" as \"Average Score\"",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_risk_distribution": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\" host=\"$host_filter$\"\n| eval risk_category=case(\n    total_risk<100, \"Low (0-99)\",\n    total_risk<200, \"Medium (100-199)\",\n    total_risk<300, \"High (200-299)\",\n    total_risk>=300, \"Critical (300+)\")\n| stats count by risk_category\n| sort -count",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        },
+        "ds_unique_hosts": {
+            "options": {
+                "query": "index=lotl_alerts sourcetype=lotl:detection:result severity=\"$severity_filter$\"\n| stats dc(host) as unique_hosts",
+                "queryParameters": {
+                    "earliest": "$time_range.earliest$",
+                    "latest": "$time_range.latest$"
+                }
+            },
+            "type": "ds.search"
+        }
+    },
+    "layout": {
+        "globalInputs": [
+            "input_time_range",
+            "input_severity",
+            "input_host"
+        ],
+        "layoutDefinitions": {
+            "layout_1": {
+                "structure": [
+                    {
+                        "item": "viz_critical_alerts",
+                        "position": {
+                            "h": 150,
+                            "w": 240,
+                            "x": 0,
+                            "y": 0
+                        }
+                    },
+                    {
+                        "item": "viz_unique_hosts",
+                        "position": {
+                            "h": 150,
+                            "w": 240,
+                            "x": 240,
+                            "y": 0
+                        }
+                    },
+                    {
+                        "item": "viz_avg_risk",
+                        "position": {
+                            "h": 150,
+                            "w": 240,
+                            "x": 480,
+                            "y": 0
+                        }
+                    },
+                    {
+                        "item": "viz_max_risk",
+                        "position": {
+                            "h": 150,
+                            "w": 240,
+                            "x": 720,
+                            "y": 0
+                        }
+                    },
+                    {
+                        "item": "viz_compromised_users",
+                        "position": {
+                            "h": 150,
+                            "w": 240,
+                            "x": 960,
+                            "y": 0
+                        }
+                    },
+                    {
+                        "item": "viz_attack_timeline",
+                        "position": {
+                            "h": 300,
+                            "w": 700,
+                            "x": 0,
+                            "y": 150
+                        }
+                    },
+                    {
+                        "item": "viz_risk_distribution",
+                        "position": {
+                            "h": 300,
+                            "w": 500,
+                            "x": 700,
+                            "y": 150
+                        }
+                    },
+                    {
+                        "item": "viz_lolbin_usage",
+                        "position": {
+                            "h": 280,
+                            "w": 400,
+                            "x": 0,
+                            "y": 450
+                        }
+                    },
+                    {
+                        "item": "viz_attack_categories",
+                        "position": {
+                            "h": 280,
+                            "w": 400,
+                            "x": 400,
+                            "y": 450
+                        }
+                    },
+                    {
+                        "item": "viz_parent_process",
+                        "position": {
+                            "h": 280,
+                            "w": 400,
+                            "x": 800,
+                            "y": 450
+                        }
+                    },
+                    {
+                        "item": "viz_mitre_table",
+                        "position": {
+                            "h": 280,
+                            "w": 1200,
+                            "x": 0,
+                            "y": 730
+                        }
+                    },
+                    {
+                        "item": "viz_risk_breakdown",
+                        "position": {
+                            "h": 280,
+                            "w": 600,
+                            "x": 0,
+                            "y": 1010
+                        }
+                    },
+                    {
+                        "item": "viz_attacks_by_hour",
+                        "position": {
+                            "h": 280,
+                            "w": 600,
+                            "x": 600,
+                            "y": 1010
+                        }
+                    },
+                    {
+                        "item": "viz_alert_details",
+                        "position": {
+                            "h": 350,
+                            "w": 1200,
+                            "x": 0,
+                            "y": 1290
+                        }
+                    },
+                    {
+                        "item": "viz_malicious_urls",
+                        "position": {
+                            "h": 280,
+                            "w": 600,
+                            "x": 0,
+                            "y": 1640
+                        }
+                    },
+                    {
+                        "item": "viz_affected_users",
+                        "position": {
+                            "h": 280,
+                            "w": 600,
+                            "x": 600,
+                            "y": 1640
+                        }
+                    },
+                    {
+                        "item": "viz_incident_banner",
+                        "position": {
+                            "h": 280,
+                            "w": 1200,
+                            "x": 0,
+                            "y": 1920
+                        }
+                    }
+                ],
+                "type": "grid"
+            }
+        },
+        "tabs": {
+            "items": [
+                {
+                    "label": "New tab",
+                    "layoutId": "layout_1"
+                }
+            ]
+        }
+    }
+}

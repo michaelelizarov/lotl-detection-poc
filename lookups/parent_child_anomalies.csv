@@ -1,0 +1,20 @@
+parent_name,child_name,is_anomaly,risk_score,description
+WINWORD.EXE,CMD.EXE,true,50,Word spawning command prompt
+WINWORD.EXE,POWERSHELL.EXE,true,50,Word spawning PowerShell
+WINWORD.EXE,WSCRIPT.EXE,true,50,Word spawning WScript
+WINWORD.EXE,MSHTA.EXE,true,50,Word spawning MSHTA
+EXCEL.EXE,CMD.EXE,true,50,Excel spawning command prompt
+EXCEL.EXE,POWERSHELL.EXE,true,50,Excel spawning PowerShell
+POWERPNT.EXE,CMD.EXE,true,50,PowerPoint spawning command prompt
+POWERPNT.EXE,POWERSHELL.EXE,true,50,PowerPoint spawning PowerShell
+OUTLOOK.EXE,POWERSHELL.EXE,true,50,Outlook spawning PowerShell
+CHROME.EXE,RUNDLL32.EXE,true,45,Chrome spawning rundll32
+CHROME.EXE,POWERSHELL.EXE,true,45,Chrome spawning PowerShell
+MSEDGE.EXE,RUNDLL32.EXE,true,45,Edge spawning rundll32
+FIREFOX.EXE,POWERSHELL.EXE,true,45,Firefox spawning PowerShell
+SVCHOST.EXE,POWERSHELL.EXE,true,40,Service spawning PowerShell
+SVCHOST.EXE,CMD.EXE,true,40,Service spawning cmd
+WMIPRVSE.EXE,POWERSHELL.EXE,true,45,WMI spawning PowerShell
+WMIPRVSE.EXE,CMD.EXE,true,45,WMI spawning cmd
+MSHTA.EXE,POWERSHELL.EXE,true,45,MSHTA spawning PowerShell
+REGSVR32.EXE,CMD.EXE,true,45,Regsvr32 spawning cmd

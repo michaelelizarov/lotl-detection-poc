@@ -1,0 +1,24 @@
+hostname,ip,os,criticality,role,is_domain_controller,department,risk_modifier
+DC01,10.0.1.10,Windows Server 2022,critical,domain_controller,true,IT,2.0
+DC02,10.0.1.11,Windows Server 2022,critical,domain_controller,true,IT,2.0
+DC03,10.0.1.12,Windows Server 2022,critical,domain_controller,true,IT,2.0
+SQL01,10.0.2.10,Windows Server 2022,high,database,false,IT,1.5
+WEB01,10.0.2.11,Windows Server 2022,high,web_server,false,IT,1.5
+FILE01,10.0.2.12,Windows Server 2022,high,file_server,false,IT,1.5
+APP01,10.0.2.13,Windows Server 2022,high,application,false,IT,1.5
+MAIL01,10.0.2.14,Windows Server 2022,high,mail_server,false,IT,1.5
+WS001,10.0.10.101,Windows 11,standard,workstation,false,IT,1.0
+WS002,10.0.10.102,Windows 11,standard,workstation,false,IT,1.0
+WS003,10.0.10.103,Windows 11,standard,workstation,false,Finance,1.0
+WS004,10.0.10.104,Windows 11,standard,workstation,false,Finance,1.0
+WS005,10.0.10.105,Windows 11,standard,workstation,false,HR,1.0
+WS006,10.0.10.106,Windows 11,standard,workstation,false,HR,1.0
+WS007,10.0.10.107,Windows 11,standard,workstation,false,Engineering,1.0
+WS008,10.0.10.108,Windows 11,standard,workstation,false,Engineering,1.0
+WS009,10.0.10.109,Windows 11,standard,workstation,false,Engineering,1.0
+WS010,10.0.10.110,Windows 11,standard,workstation,false,Engineering,1.0
+WS011,10.0.10.111,Windows 11,high,workstation,false,Executive,1.2
+WS012,10.0.10.112,Windows 11,standard,workstation,false,Sales,1.0
+WS013,10.0.10.113,Windows 11,standard,workstation,false,Sales,1.0
+WS014,10.0.10.114,Windows 11,standard,workstation,false,Marketing,1.0
+WS015,10.0.10.115,Windows 11,standard,workstation,false,Marketing,1.0

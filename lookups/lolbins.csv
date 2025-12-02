@@ -1,0 +1,21 @@
+binary_name,category,risk_base,is_lolbin,legitimate_use
+certutil.exe,download,30,true,Certificate management
+bitsadmin.exe,download,30,true,Background transfers
+curl.exe,download,20,true,HTTP requests
+rundll32.exe,execution,25,true,DLL execution
+regsvr32.exe,execution,30,true,COM registration
+mshta.exe,execution,35,true,HTA execution
+msbuild.exe,execution,30,true,Build projects
+installutil.exe,execution,30,true,.NET installer
+powershell.exe,scripting,15,true,Administration
+pwsh.exe,scripting,15,true,PowerShell Core
+cmd.exe,scripting,10,true,Command prompt
+wscript.exe,scripting,25,true,VBScript/JScript
+cscript.exe,scripting,25,true,VBScript/JScript
+wmic.exe,discovery,20,true,WMI queries
+whoami.exe,discovery,10,true,User info
+net.exe,discovery,15,true,Network commands
+nltest.exe,discovery,25,true,Domain queries
+ntdsutil.exe,credential_access,50,true,AD maintenance
+psexec.exe,lateral_movement,35,true,Remote execution
+netsh.exe,defense_evasion,20,true,Network config

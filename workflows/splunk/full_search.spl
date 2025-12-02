@@ -1,0 +1,317 @@
+| inputlookup sysmon_events.csv 
+| eval 
+    _time = strptime(_time, "%Y-%m-%dT%H:%M:%S"),
+    user_name = User,
+    process_image = Image,
+    process_command_line = CommandLine,
+    parent_image = ParentImage,
+    parent_command_line = ParentCommandLine,
+    original_file_name = OriginalFileName,
+    process_id = ProcessId,
+    parent_process_id = ParentProcessId,
+    integrity_level = IntegrityLevel,
+    current_directory = CurrentDirectory,
+    dest_host = host,
+    binary_name = lower(mvindex(split(Image, "\\"), -1)),
+    parent_name = lower(mvindex(split(ParentImage, "\\"), -1)),
+    parent_name_upper = upper(mvindex(split(ParentImage, "\\"), -1)),
+    binary_name_upper = upper(mvindex(split(Image, "\\"), -1)) 
+| lookup lolbins.csv binary_name
+    OUTPUT 
+    is_lolbin,
+    category as lolbin_category,
+    risk_base as lolbin_risk_base 
+| where is_lolbin = "true" 
+| eval event_hash = md5(dest_host . user_name . process_command_line . tostring(_time)) 
+| eval signature_matches = case(
+    binary_name = "certutil.exe", mvappend(
+    if(match(process_command_line, "(?i)(-urlcache|-verifyctl)"), "certutil_download", null()),
+    if(match(process_command_line, "(?i)-decode"), "certutil_decode", null())
+    ),
+    binary_name = "bitsadmin.exe", 
+    if(match(process_command_line, "(?i)(/transfer|/addfile)"), "bitsadmin_transfer", null()),
+    match(binary_name, "^(powershell|pwsh)\.exe$"), mvappend(
+    if(match(process_command_line, "(?i)downloadstring"), "ps_download", null()),
+    if(match(process_command_line, "(?i)invoke-webrequest"), "ps_webrequest", null()),
+    if(match(process_command_line, "(?i)(-enc|-encodedcommand)"), "ps_encoded", null()),
+    if(match(process_command_line, "(?i)-nop.*-w\s+hidden"), "ps_hidden", null()),
+    if(match(process_command_line, "(?i)\[convert\]::frombase64"), "ps_base64_convert", null())
+    ),
+    binary_name = "ntdsutil.exe", 
+    if(match(process_command_line, "(?i)(ifm|snapshot|activate\s+instance)"), "ntdsutil_ifm", null()),
+    binary_name = "procdump.exe" OR binary_name = "procdump64.exe", 
+    if(match(process_command_line, "(?i)lsass"), "procdump_lsass", null()),
+    match(process_command_line, "(?i)comsvcs.*minidump"), "comsvcs_minidump",
+    binary_name = "netsh.exe", 
+    if(match(process_command_line, "(?i)portproxy.*add"), "netsh_portproxy", null()),
+    binary_name = "wevtutil.exe", 
+    if(match(process_command_line, "(?i)cl.*(security|system|application)"), "wevtutil_clear", null()),
+    binary_name = "mshta.exe", 
+    if(match(process_command_line, "(?i)http"), "mshta_url", null()),
+    binary_name = "regsvr32.exe", 
+    if(match(process_command_line, "(?i)(scrobj|/s.*/n.*/u.*/i)"), "regsvr32_scrobj", null()),
+    binary_name = "rundll32.exe", 
+    if(match(process_command_line, "(?i)javascript"), "rundll32_js", null()),
+    binary_name = "msiexec.exe", 
+    if(match(process_command_line, "(?i)/q.*http"), "msiexec_url", null()),
+    binary_name = "wmic.exe", 
+    if(match(process_command_line, "(?i)/node:"), "wmic_remote", null()),
+    binary_name = "psexec.exe" OR binary_name = "psexec64.exe", 
+    if(match(process_command_line, "(?i)\\\\\\\\"), "psexec_remote", null()),
+    1=1, null()
+    ) 
+| eval signature_matches = mvfilter(isnotnull(signature_matches)) 
+| lookup signature_scores.csv sig_name as signature_matches
+    OUTPUT 
+    risk_score as sig_risk_each,
+    mitre_id as sig_mitre_each 
+| eval signature_risk = 
+    coalesce(tonumber(mvindex(sig_risk_each, 0)), 0) +
+    coalesce(tonumber(mvindex(sig_risk_each, 1)), 0) +
+    coalesce(tonumber(mvindex(sig_risk_each, 2)), 0) +
+    coalesce(tonumber(mvindex(sig_risk_each, 3)), 0) +
+    coalesce(tonumber(mvindex(sig_risk_each, 4)), 0) +
+    coalesce(tonumber(mvindex(sig_risk_each, 5)), 0) +
+    coalesce(tonumber(mvindex(sig_risk_each, 6)), 0) +
+    coalesce(tonumber(mvindex(sig_risk_each, 7)), 0) +
+    coalesce(tonumber(mvindex(sig_risk_each, 8)), 0) +
+    coalesce(tonumber(mvindex(sig_risk_each, 9)), 0) 
+| eval 
+    has_signature_match = if(signature_risk > 0, 1, 0),
+    signature_mitre_ids = mvjoin(sig_mitre_each, ", ") 
+| lookup parent_child_anomalies.csv 
+    parent_name as parent_name_upper, 
+    child_name as binary_name_upper
+    OUTPUT 
+    is_anomaly as is_parent_child_anomaly_raw,
+    risk_score as parent_child_risk_raw,
+    description as parent_child_description 
+| eval 
+    parent_child_risk = coalesce(tonumber(parent_child_risk_raw), 0),
+    is_parent_child_anomaly = if(coalesce(is_parent_child_anomaly_raw, "false") = "true", 1, 0) 
+| eval 
+    is_binary_renamed = if(
+    isnotnull(original_file_name) AND 
+    original_file_name != "" AND 
+    lower(binary_name) != lower(original_file_name),
+    1, 0
+    ),
+    renamed_risk = if(is_binary_renamed = 1, 50, 0) 
+| lookup assets.csv hostname as dest_host
+    OUTPUT 
+    criticality as host_criticality_raw,
+    role as host_role,
+    is_domain_controller,
+    risk_modifier as host_risk_modifier_raw 
+| eval 
+    host_criticality = coalesce(host_criticality_raw, "unknown"),
+    host_risk_modifier = coalesce(tonumber(host_risk_modifier_raw), 1.0),
+    host_context_risk = case(
+    host_criticality = "critical", 30,
+    host_criticality = "high", 20,
+    host_criticality = "standard", 0,
+    1=1, 10
+    ) 
+| lookup identities.csv username as user_name
+    OUTPUT 
+    privilege as user_privilege_raw,
+    is_service_account,
+    is_new_account 
+| eval 
+    user_privilege = coalesce(user_privilege_raw, "unknown"),
+    user_context_risk = case(
+    user_privilege = "domain_admin", 25,
+    user_privilege = "local_admin", 15,
+    user_privilege = "standard", 0,
+    1=1, 10
+    ),
+    service_account_interactive_risk = if(
+    is_service_account = "true" AND 
+    match(binary_name, "^(powershell|pwsh|cmd)\.exe$") AND 
+    NOT match(process_command_line, "(?i)^cmd\.exe\s+/c\s+(dir|echo|ping|ipconfig|whoami|hostname)"),
+    30, 0
+    ),
+    new_account_risk = if(is_new_account = "true", 15, 0) 
+| eval 
+    hour_of_day = tonumber(strftime(_time, "%H")),
+    day_of_week = tonumber(strftime(_time, "%w")),
+    is_business_hours = if(
+    hour_of_day >= 8 AND hour_of_day < 18 AND 
+    day_of_week >= 0 AND day_of_week <= 4,
+    1, 0
+    ),
+    is_change_window = if(
+    (day_of_week = 3 AND hour_of_day >= 22) OR 
+    (day_of_week = 4 AND hour_of_day < 6),
+    1, 0
+    ),
+    time_context_risk = case(
+    is_change_window = 1, -10,
+    is_business_hours = 0, 15,
+    1=1, 0
+    ) 
+| eval 
+    is_suspicious_path = if(
+    match(process_image, "(?i)\\\\(temp|tmp|appdata|downloads|public|programdata)\\\\"),
+    1, 0
+    ),
+    path_risk = if(is_suspicious_path = 1, 20, 0),
+    command_line_length = len(process_command_line),
+    command_length_risk = case(
+    command_line_length > 1000, 25,
+    command_line_length > 500, 15,
+    command_line_length > 200, 5,
+    1=1, 0
+    ),
+    has_high_entropy_strings = if(
+    match(process_command_line, "(?i)[a-z0-9+/=]{50,}") AND 
+    NOT match(process_command_line, "(?i)(\\{[a-f0-9-]{36}\\}|[a-f0-9]{32})"),
+    1, 0
+    ),
+    entropy_risk = if(has_high_entropy_strings = 1, 15, 0) 
+| lookup baseline_stats.csv 
+    username as user_name, 
+    binary_name
+    OUTPUT 
+    avg_daily_exec,
+    stdev_daily_exec 
+| eval 
+    avg_daily_exec = coalesce(tonumber(avg_daily_exec), 0),
+    stdev_daily_exec = coalesce(tonumber(stdev_daily_exec), 0),
+    observed_exec_count = 1,
+    z_score = if(
+    stdev_daily_exec > 0, 
+    round((observed_exec_count - avg_daily_exec) / stdev_daily_exec, 2), 
+    0
+    ),
+    baseline_anomaly_type = case(
+    avg_daily_exec = 0 AND stdev_daily_exec = 0, "first_time_execution",
+    z_score > 3, "high_deviation",
+    z_score > 2, "moderate_deviation",
+    1=1, "within_baseline"
+    ),
+    baseline_risk = case(
+    baseline_anomaly_type = "first_time_execution", 25,
+    baseline_anomaly_type = "high_deviation", 20,
+    baseline_anomaly_type = "moderate_deviation", 10,
+    1=1, 0
+    ) 
+| rex field=process_command_line "https?://(?<extracted_domain>[^/\s\"']+)" 
+| rex field=process_command_line "https?://(?<extracted_url>[^\s\"']+)" 
+| rex field=process_command_line "(?<extracted_ip>\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})" 
+| lookup threat_intel.csv ioc_value as extracted_domain
+    OUTPUT 
+    threat_actor as ti_actor_domain,
+    severity as ti_severity_domain,
+    confidence as ti_confidence_domain,
+    description as ti_description_domain 
+| lookup threat_intel.csv ioc_value as extracted_ip
+    OUTPUT 
+    threat_actor as ti_actor_ip,
+    severity as ti_severity_ip,
+    confidence as ti_confidence_ip,
+    description as ti_description_ip 
+| lookup threat_intel.csv ioc_value as extracted_url
+    OUTPUT 
+    threat_actor as ti_actor_url,
+    severity as ti_severity_url,
+    confidence as ti_confidence_url,
+    description as ti_description_url 
+| eval 
+    ti_threat_actor = coalesce(ti_actor_domain, ti_actor_ip, ti_actor_url, "N/A"),
+    ti_severity = coalesce(ti_severity_domain, ti_severity_ip, ti_severity_url, "N/A"),
+    ti_confidence = coalesce(ti_confidence_domain, ti_confidence_ip, ti_confidence_url, "N/A"),
+    ti_description = coalesce(ti_description_domain, ti_description_ip, ti_description_url, ""),
+    has_ti_match = if(ti_threat_actor != "N/A", 1, 0),
+    ti_risk = case(
+    has_ti_match = 1 AND ti_severity = "critical" AND ti_confidence = "high", 70,
+    has_ti_match = 1 AND ti_severity = "critical", 55,
+    has_ti_match = 1 AND ti_severity = "high", 40,
+    has_ti_match = 1, 25,
+    1=1, 0
+    ),
+    requires_immediate_escalation = if(
+    has_ti_match = 1 AND ti_severity = "critical" AND ti_confidence = "high",
+    1, 0
+    ) 
+| eval ti_ioc_candidates = mvappend(extracted_domain, extracted_ip, extracted_url) 
+| eval ti_ioc_candidates = mvfilter(isnotnull(ti_ioc_candidates)) 
+| eval ti_matched_ioc = mvjoin(ti_ioc_candidates, ", ") 
+| eval 
+    total_risk_raw = 
+    signature_risk + 
+    parent_child_risk + 
+    renamed_risk + 
+    host_context_risk + 
+    user_context_risk + 
+    service_account_interactive_risk + 
+    new_account_risk + 
+    time_context_risk + 
+    path_risk + 
+    command_length_risk + 
+    entropy_risk + 
+    baseline_risk + 
+    ti_risk,
+    total_risk = round(total_risk_raw * host_risk_modifier, 0),
+    recommended_action = case(
+    requires_immediate_escalation = 1, "ESCALATE_IR",
+    total_risk >= 100, "ESCALATE_IR",
+    total_risk >= 70, "TIER2_INVESTIGATE",
+    total_risk >= 40, "TIER1_INVESTIGATE",
+    total_risk >= 20, "TIER1_REVIEW",
+    1=1, "AUTO_CLOSE"
+    ),
+    alert_severity = case(
+    total_risk >= 100, "critical",
+    total_risk >= 70, "high",
+    total_risk >= 40, "medium",
+    total_risk >= 20, "low",
+    1=1, "informational"
+    ),
+    event_time_formatted = strftime(_time, "%Y-%m-%d %H:%M:%S") 
+| eval risk_factor_breakdown = mvappend(
+    if(signature_risk > 0, "Signature:" . tostring(signature_risk), null()),
+    if(parent_child_risk > 0, "ParentChild:" . tostring(parent_child_risk), null()),
+    if(renamed_risk > 0, "Renamed:" . tostring(renamed_risk), null()),
+    if(host_context_risk > 0, "Host:" . tostring(host_context_risk), null()),
+    if(user_context_risk > 0, "User:" . tostring(user_context_risk), null()),
+    if(service_account_interactive_risk > 0, "SvcInteractive:" . tostring(service_account_interactive_risk), null()),
+    if(new_account_risk > 0, "NewAccount:" . tostring(new_account_risk), null()),
+    if(time_context_risk != 0, "TimeContext:" . tostring(time_context_risk), null()),
+    if(path_risk > 0, "SuspiciousPath:" . tostring(path_risk), null()),
+    if(command_length_risk > 0, "CmdLength:" . tostring(command_length_risk), null()),
+    if(entropy_risk > 0, "HighEntropy:" . tostring(entropy_risk), null()),
+    if(baseline_risk > 0, "Baseline:" . tostring(baseline_risk), null()),
+    if(ti_risk > 0, "ThreatIntel(" . ti_threat_actor . "):" . tostring(ti_risk), null())
+    ) 
+| eval risk_factor_breakdown = mvfilter(isnotnull(risk_factor_breakdown)) 
+| eval risk_factor_breakdown = mvjoin(risk_factor_breakdown, " | ") 
+| table 
+    event_time_formatted
+    event_hash
+    dest_host
+    user_name
+    binary_name
+    process_command_line
+    total_risk
+    alert_severity
+    recommended_action
+    risk_factor_breakdown
+    has_signature_match
+    signature_matches
+    signature_mitre_ids
+    is_parent_child_anomaly
+    parent_child_description
+    is_binary_renamed
+    host_criticality
+    host_role
+    user_privilege
+    is_business_hours
+    baseline_anomaly_type
+    z_score
+    has_ti_match
+    ti_threat_actor
+    ti_matched_ioc
+    parent_name
+    process_image 
+| sort 0 - total_risk

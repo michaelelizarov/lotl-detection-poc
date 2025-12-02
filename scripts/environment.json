@@ -1,0 +1,77 @@
+{
+  "company": {
+    "name": "Contoso Ltd",
+    "domain": "contoso.local",
+    "business_hours": {
+      "start": 8,
+      "end": 18,
+      "timezone": "Asia/Jerusalem",
+      "work_days": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"]
+    },
+    "change_windows": [
+      {"day": "Thursday", "start": 22, "end": 24},
+      {"day": "Friday", "start": 0, "end": 6}
+    ]
+  },
+  "assets": {
+    "domain_controllers": [
+      {"hostname": "DC01", "ip": "10.0.1.10", "os": "Windows Server 2022", "criticality": "critical", "role": "domain_controller"},
+      {"hostname": "DC02", "ip": "10.0.1.11", "os": "Windows Server 2022", "criticality": "critical", "role": "domain_controller"},
+      {"hostname": "DC03", "ip": "10.0.1.12", "os": "Windows Server 2022", "criticality": "critical", "role": "domain_controller"}
+    ],
+    "servers": [
+      {"hostname": "SQL01", "ip": "10.0.2.10", "os": "Windows Server 2022", "criticality": "high", "role": "database"},
+      {"hostname": "WEB01", "ip": "10.0.2.11", "os": "Windows Server 2022", "criticality": "high", "role": "web_server"},
+      {"hostname": "FILE01", "ip": "10.0.2.12", "os": "Windows Server 2022", "criticality": "high", "role": "file_server"},
+      {"hostname": "APP01", "ip": "10.0.2.13", "os": "Windows Server 2022", "criticality": "high", "role": "application"},
+      {"hostname": "MAIL01", "ip": "10.0.2.14", "os": "Windows Server 2022", "criticality": "high", "role": "mail_server"}
+    ],
+    "workstations": [
+      {"hostname": "WS001", "ip": "10.0.10.101", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "IT"},
+      {"hostname": "WS002", "ip": "10.0.10.102", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "IT"},
+      {"hostname": "WS003", "ip": "10.0.10.103", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Finance"},
+      {"hostname": "WS004", "ip": "10.0.10.104", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Finance"},
+      {"hostname": "WS005", "ip": "10.0.10.105", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "HR"},
+      {"hostname": "WS006", "ip": "10.0.10.106", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "HR"},
+      {"hostname": "WS007", "ip": "10.0.10.107", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Engineering"},
+      {"hostname": "WS008", "ip": "10.0.10.108", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Engineering"},
+      {"hostname": "WS009", "ip": "10.0.10.109", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Engineering"},
+      {"hostname": "WS010", "ip": "10.0.10.110", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Engineering"},
+      {"hostname": "WS011", "ip": "10.0.10.111", "os": "Windows 11", "criticality": "high", "role": "workstation", "department": "Executive"},
+      {"hostname": "WS012", "ip": "10.0.10.112", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Sales"},
+      {"hostname": "WS013", "ip": "10.0.10.113", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Sales"},
+      {"hostname": "WS014", "ip": "10.0.10.114", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Marketing"},
+      {"hostname": "WS015", "ip": "10.0.10.115", "os": "Windows 11", "criticality": "standard", "role": "workstation", "department": "Marketing"}
+    ]
+  },
+  "users": {
+    "domain_admins": [
+      {"username": "admin.david", "full_name": "David Cohen", "department": "IT", "privilege": "domain_admin", "account_age_days": 1825, "is_service_account": false, "primary_host": "WS001"},
+      {"username": "admin.sarah", "full_name": "Sarah Levi", "department": "IT", "privilege": "domain_admin", "account_age_days": 1460, "is_service_account": false, "primary_host": "WS002"}
+    ],
+    "local_admins": [
+      {"username": "it.michael", "full_name": "Michael Rosen", "department": "IT", "privilege": "local_admin", "account_age_days": 730, "is_service_account": false, "primary_host": "WS001"},
+      {"username": "it.rachel", "full_name": "Rachel Ben-David", "department": "IT", "privilege": "local_admin", "account_age_days": 365, "is_service_account": false, "primary_host": "WS002"}
+    ],
+    "service_accounts": [
+      {"username": "svc_backup", "full_name": "Backup Service", "department": "IT", "privilege": "service_account", "account_age_days": 1095, "is_service_account": true, "primary_host": "FILE01"},
+      {"username": "svc_monitor", "full_name": "Monitoring Service", "department": "IT", "privilege": "service_account", "account_age_days": 730, "is_service_account": true, "primary_host": "APP01"},
+      {"username": "svc_sql", "full_name": "SQL Service", "department": "IT", "privilege": "service_account", "account_age_days": 1460, "is_service_account": true, "primary_host": "SQL01"}
+    ],
+    "standard_users": [
+      {"username": "user.yael", "full_name": "Yael Mizrachi", "department": "Finance", "privilege": "standard", "account_age_days": 540, "is_service_account": false, "primary_host": "WS003"},
+      {"username": "user.amit", "full_name": "Amit Goldberg", "department": "Finance", "privilege": "standard", "account_age_days": 420, "is_service_account": false, "primary_host": "WS004"},
+      {"username": "user.noa", "full_name": "Noa Shapiro", "department": "HR", "privilege": "standard", "account_age_days": 365, "is_service_account": false, "primary_host": "WS005"},
+      {"username": "user.oren", "full_name": "Oren Katz", "department": "HR", "privilege": "standard", "account_age_days": 180, "is_service_account": false, "primary_host": "WS006"},
+      {"username": "user.maya", "full_name": "Maya Avraham", "department": "Engineering", "privilege": "standard", "account_age_days": 730, "is_service_account": false, "primary_host": "WS007"},
+      {"username": "user.eli", "full_name": "Eli Peretz", "department": "Engineering", "privilege": "standard", "account_age_days": 545, "is_service_account": false, "primary_host": "WS008"},
+      {"username": "user.dana", "full_name": "Dana Friedman", "department": "Engineering", "privilege": "standard", "account_age_days": 400, "is_service_account": false, "primary_host": "WS009"},
+      {"username": "user.ron", "full_name": "Ron Levy", "department": "Engineering", "privilege": "standard", "account_age_days": 200, "is_service_account": false, "primary_host": "WS010"},
+      {"username": "exec.ceo", "full_name": "Avi Stern", "department": "Executive", "privilege": "standard", "account_age_days": 2190, "is_service_account": false, "primary_host": "WS011"},
+      {"username": "user.tal", "full_name": "Tal Baruch", "department": "Sales", "privilege": "standard", "account_age_days": 300, "is_service_account": false, "primary_host": "WS012"},
+      {"username": "user.shir", "full_name": "Shir Cohen", "department": "Sales", "privilege": "standard", "account_age_days": 150, "is_service_account": false, "primary_host": "WS013"},
+      {"username": "user.lior", "full_name": "Lior Golan", "department": "Marketing", "privilege": "standard", "account_age_days": 90, "is_service_account": false, "primary_host": "WS014"},
+      {"username": "user.chen", "full_name": "Chen Dahan", "department": "Marketing", "privilege": "standard", "account_age_days": 14, "is_service_account": false, "primary_host": "WS015"}
+    ]
+  }
+}

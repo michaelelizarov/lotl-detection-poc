@@ -1,0 +1,23 @@
+ioc_type,ioc_value,threat_actor,malware_family,confidence,severity,first_seen,last_seen,description
+ip,185.220.101.42,Volt Typhoon,N/A,high,critical,2024-06-15,2025-11-20,Known Volt Typhoon C2 infrastructure
+ip,192.168.1.10,N/A,CobaltStrike,high,critical,2025-01-10,2025-11-28,Internal pivot point used in simulation
+ip,45.33.32.156,APT29,N/A,high,critical,2024-08-22,2025-10-15,Midnight Blizzard staging server
+ip,91.215.85.17,Scattered Spider,N/A,medium,high,2025-03-01,2025-11-01,Scattered Spider phishing infrastructure
+ip,194.26.192.64,Generic,Emotet,high,critical,2024-11-01,2025-11-25,Emotet distribution server
+ip,23.106.215.82,Generic,QakBot,high,critical,2025-02-14,2025-11-18,QakBot C2 server
+ip,103.224.182.251,Lazarus,N/A,high,critical,2024-12-01,2025-09-30,Lazarus Group infrastructure
+ip,162.244.83.95,Generic,IcedID,medium,high,2025-05-20,2025-11-10,IcedID loader distribution
+domain,malicious-domain.com,Generic,Generic,high,critical,2025-01-01,2025-11-30,POC malicious domain (matches TP-1)
+domain,evil-site.com,Generic,Generic,high,critical,2025-01-01,2025-11-30,POC malicious domain (matches TP-7)
+domain,update-service.net,Scattered Spider,N/A,high,critical,2025-06-15,2025-11-20,Fake update phishing domain
+domain,microsoft-verify.com,APT29,N/A,high,critical,2025-04-01,2025-10-30,OAuth phishing domain
+domain,cdn-download.xyz,Generic,Emotet,medium,high,2025-07-01,2025-11-15,Malware distribution CDN
+domain,secure-login.info,Generic,Phishing,medium,high,2025-08-01,2025-11-25,Credential harvesting
+hash_sha256,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,Generic,Test,low,low,2025-01-01,2025-01-01,Empty file hash (testing only)
+hash_sha256,a1b2c3d4e5f6789012345678901234567890123456789012345678901234abcd,Volt Typhoon,CustomBackdoor,high,critical,2024-09-01,2025-11-15,Volt Typhoon custom implant
+hash_sha256,deadbeef12345678901234567890123456789012345678901234567890123456,Generic,CobaltStrike,high,critical,2025-03-01,2025-11-20,CobaltStrike beacon variant
+hash_md5,d41d8cd98f00b204e9800998ecf8427e,Generic,Test,low,low,2025-01-01,2025-01-01,Empty file MD5 (testing only)
+hash_md5,5d41402abc4b2a76b9719d911017c592,Generic,Mimikatz,high,critical,2024-01-01,2025-11-30,Known Mimikatz variant
+url,http://malicious-domain.com/payload.exe,Generic,Generic,high,critical,2025-01-01,2025-11-30,POC malicious URL (matches TP-1)
+url,http://evil-site.com/payload.hta,Generic,Generic,high,critical,2025-01-01,2025-11-30,POC malicious URL (matches TP-7)
+url,https://update-service.net/update.exe,Scattered Spider,N/A,high,critical,2025-06-15,2025-11-20,Fake update payload

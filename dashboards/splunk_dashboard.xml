@@ -1,0 +1,411 @@
+<form version="1.1" theme="dark" refresh="5">
+  <label>🛡️ LOTL Attack Detection Dashboard</label>
+  <description>Living Off the Land Binary (LOLBin) Attack Monitoring - Real-time threat detection and incident response</description>
+  <fieldset submitButton="true" autoRun="false">
+    <input type="time" token="time_range" searchWhenChanged="true">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+    <input type="dropdown" token="severity_filter" searchWhenChanged="true">
+      <label>Severity</label>
+      <choice value="*">All</choice>
+      <choice value="CRITICAL">Critical</choice>
+      <choice value="HIGH">High</choice>
+      <choice value="MEDIUM">Medium</choice>
+      <default>*</default>
+    </input>
+    <input type="dropdown" token="host_filter" searchWhenChanged="true">
+      <label>Host</label>
+      <choice value="*">All Hosts</choice>
+      <default>*</default>
+      <fieldForLabel>host</fieldForLabel>
+      <fieldForValue>host</fieldForValue>
+      <search>
+        <query>index=lotl_alerts sourcetype=lotl:detection:result | dedup host | table host</query>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </search>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <single>
+        <title>🚨 Critical Alerts (24h)</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="CRITICAL"
+| stats count</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x53a051","0xf8be34","0xdc4e41"]</option>
+        <option name="rangeValues">[0,5]</option>
+        <option name="useColors">1</option>
+        <option name="unit">alerts</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>🎯 Unique Hosts Affected</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$"
+| stats dc(host) as unique_hosts</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x53a051","0xf8be34","0xdc4e41"]</option>
+        <option name="rangeValues">[1,3]</option>
+        <option name="useColors">1</option>
+        <option name="unit">hosts</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>⚠️ Avg Risk Score</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$"
+| stats avg(total_risk) as avg_risk
+| eval avg_risk=round(avg_risk,0)</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x53a051","0xf8be34","0xf1813f","0xdc4e41"]</option>
+        <option name="rangeValues">[100,200,300]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>🔴 Max Risk Score</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$"
+| stats max(total_risk) as max_risk</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x53a051","0xf8be34","0xf1813f","0xdc4e41"]</option>
+        <option name="rangeValues">[100,200,300]</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>👤 Compromised Users</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$"
+| stats dc(user) as unique_users</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="colorMode">block</option>
+        <option name="drilldown">none</option>
+        <option name="rangeColors">["0x53a051","0xf8be34","0xdc4e41"]</option>
+        <option name="rangeValues">[1,3]</option>
+        <option name="useColors">1</option>
+        <option name="unit">users</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>📈 Attack Timeline</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| timechart span=5m count by binary</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.chart">area</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="charting.axisTitleX.text">Time</option>
+        <option name="charting.axisTitleY.text">Event Count</option>
+        <option name="charting.chart.nullValueMode">zero</option>
+        <option name="charting.fieldColors">{"certutil.exe": 0xDC4E41, "powershell.exe": 0xF8BE34, "bitsadmin.exe": 0x006D9C}</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>🎚️ Risk Score Distribution</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| eval risk_category=case(
+    total_risk&lt;100, "Low (0-99)",
+    total_risk&lt;200, "Medium (100-199)",
+    total_risk&lt;300, "High (200-299)",
+    total_risk&gt;=300, "Critical (300+)")
+| stats count by risk_category
+| sort -count</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.legend.placement">right</option>
+        <option name="charting.chart.sliceCollapsingThreshold">0.01</option>
+        <option name="charting.fieldColors">{"Low (0-99)": 0x53A051, "Medium (100-199)": 0xF8BE34, "High (200-299)": 0xF1813F, "Critical (300+)": 0xDC4E41}</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>🔧 LOLBin Usage by Binary</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| stats count sum(total_risk) as total_risk by binary
+| sort -count</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.axisTitleX.text">Binary</option>
+        <option name="charting.axisTitleY.text">Event Count</option>
+        <option name="charting.chart.showDataLabels">all</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>📊 Attack Categories</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| stats count by category
+| sort -count</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.axisTitleX.text">Category</option>
+        <option name="charting.axisTitleY.text">Count</option>
+        <option name="charting.chart.showDataLabels">all</option>
+        <option name="charting.fieldColors">{"download": 0xDC4E41, "execution": 0xF1813F, "encode": 0xF8BE34}</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>🖥️ Parent Process Analysis</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| stats count by parent_process
+| sort -count</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.legend.placement">right</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>🗺️ MITRE ATT&amp;CK Techniques Detected</title>
+      <table>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| mvexpand matched_signatures
+| spath input=matched_signatures
+| stats count values(name) as signature_names by mitre
+| eval technique=case(
+    mitre="T1105", "T1105 - Ingress Tool Transfer",
+    mitre="T1140", "T1140 - Deobfuscate/Decode Files",
+    mitre="T1059", "T1059 - Command and Scripting Interpreter",
+    mitre="T1218", "T1218 - System Binary Proxy Execution",
+    1=1, mitre)
+| table technique, signature_names, count
+| sort -count
+| rename technique as "MITRE Technique", signature_names as "Detection Signatures", count as "Occurrences"</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="count">10</option>
+        <format type="color" field="Occurrences">
+          <colorPalette type="minMidMax" maxColor="#DC4E41" midColor="#F8BE34" minColor="#53A051"></colorPalette>
+          <scale type="minMidMax" midType="number" midValue="5"></scale>
+        </format>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>📉 Risk Factor Breakdown</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| stats 
+    avg(risk_breakdown.signature) as "Signature",
+    avg(risk_breakdown.host) as "Host",
+    avg(risk_breakdown.time) as "Time",
+    avg(risk_breakdown.baseline) as "Baseline",
+    avg(risk_breakdown.base) as "Base"
+| transpose
+| rename column as "Risk Factor", "row 1" as "Average Score"</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.chart.showDataLabels">all</option>
+        <option name="charting.axisTitleX.text">Risk Factor</option>
+        <option name="charting.axisTitleY.text">Average Score</option>
+        <option name="charting.legend.placement">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>⏰ Attacks by Hour of Day</title>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| eval hour=strftime(_time, "%H")
+| stats count by hour
+| sort hour</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.axisTitleX.text">Hour (24h)</option>
+        <option name="charting.axisTitleY.text">Attack Count</option>
+        <option name="charting.legend.placement">none</option>
+        <option name="charting.chart.showDataLabels">minmax</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>📋 Alert Details</title>
+      <table>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| table _time, severity, host, user, binary, category, total_risk, command_line, parent_process, action
+| sort -_time
+| rename _time as "Time", severity as "Severity", host as "Host", user as "User", binary as "Binary", category as "Category", total_risk as "Risk Score", command_line as "Command Line", parent_process as "Parent Process", action as "Action"</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="drilldown">row</option>
+        <option name="count">20</option>
+        <option name="wrap">true</option>
+        <format type="color" field="Severity">
+          <colorPalette type="map">{"CRITICAL":#DC4E41,"HIGH":#F1813F,"MEDIUM":#F8BE34,"LOW":#53A051}</colorPalette>
+        </format>
+        <format type="color" field="Risk Score">
+          <colorPalette type="minMidMax" maxColor="#DC4E41" midColor="#F8BE34" minColor="#53A051"></colorPalette>
+          <scale type="minMidMax" midType="number" midValue="200"></scale>
+        </format>
+        <format type="color" field="Action">
+          <colorPalette type="map">{"ESCALATE_IR":#DC4E41,"ALERT":#F8BE34,"LOG":#53A051}</colorPalette>
+        </format>
+        <drilldown>
+          <link target="_blank">/app/search/search?q=index=lotl_alerts sourcetype=lotl:detection:result host=$row.Host$ user=$row.User$&amp;earliest=$time_range.earliest$&amp;latest=$time_range.latest$</link>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>🌐 Malicious URLs/Domains Detected</title>
+      <table>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| rex field=command_line "https?://(?&lt;url&gt;[^\s/]+)"
+| stats count first(host) as "First Seen Host" first(_time) as "First Seen" last(_time) as "Last Seen" by url
+| sort -count
+| rename url as "Malicious URL/Domain", count as "Occurrences"</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="count">10</option>
+        <format type="color" field="Occurrences">
+          <colorPalette type="minMidMax" maxColor="#DC4E41" midColor="#F8BE34" minColor="#53A051"></colorPalette>
+          <scale type="minMidMax" midType="number" midValue="3"></scale>
+        </format>
+      </table>
+    </panel>
+    <panel>
+      <title>👥 Affected Users Summary</title>
+      <table>
+        <search>
+          <query>index=lotl_alerts sourcetype=lotl:detection:result severity="$severity_filter$" host="$host_filter$"
+| stats count sum(total_risk) as cumulative_risk dc(host) as hosts_affected values(binary) as binaries_used by user
+| sort -cumulative_risk
+| rename user as "User", count as "Alert Count", cumulative_risk as "Cumulative Risk", hosts_affected as "Hosts Affected", binaries_used as "LOLBins Used"</query>
+          <earliest>$time_range.earliest$</earliest>
+          <latest>$time_range.latest$</latest>
+        </search>
+        <option name="drilldown">cell</option>
+        <option name="count">10</option>
+        <format type="color" field="Cumulative Risk">
+          <colorPalette type="minMidMax" maxColor="#DC4E41" midColor="#F8BE34" minColor="#53A051"></colorPalette>
+          <scale type="minMidMax" midType="number" midValue="500"></scale>
+        </format>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <html>
+        <style>
+          .investigation-panel {
+            background: linear-gradient(135deg, #1a1c21 0%, #2d3039 100%);
+            border-radius: 8px;
+            padding: 20px;
+          }
+          .investigation-panel h3 {
+            color: #ffffff;
+            margin-bottom: 15px;
+            font-size: 18px;
+          }
+          .investigation-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+          }
+          .investigation-links a {
+            background: #006D9C;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: background 0.3s;
+          }
+          .investigation-links a:hover {
+            background: #0088C1;
+          }
+          .alert-banner {
+            background: #DC4E41;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+          }
+        </style>
+        <div class="investigation-panel">
+          <div class="alert-banner">
+            <strong>⚠️ ACTIVE INCIDENT:</strong> Multiple LOTL attacks detected on DC01 using certutil.exe to download payloads
+          </div>
+          <h3>🔍 Quick Investigation Links</h3>
+          <div class="investigation-links">
+            <a href="/app/search/search?q=index=security host=DC01 | table _time, source, sourcetype, _raw | sort -_time">DC01 Full Logs</a>
+            <a href="/app/search/search?q=index=security user=*administrator* | stats count by host, sourcetype">Admin Activity</a>
+            <a href="/app/search/search?q=index=security certutil | table _time, host, user, command_line">All Certutil Usage</a>
+            <a href="/app/search/search?q=index=security dest_ip=* OR src_ip=* host=DC01 | stats count by dest_ip, dest_port">Network Connections</a>
+            <a href="/app/search/search?q=index=security process_name=payload.exe OR file_name=payload.exe">Payload Execution</a>
+          </div>
+        </div>
+      </html>
+    </panel>
+  </row>
+</form>

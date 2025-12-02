@@ -1,0 +1,13 @@
+sig_name,risk_score,mitre_id,description
+certutil_download,60,T1105,Certutil downloading file
+certutil_decode,40,T1140,Certutil decoding payload
+ps_encoded,45,T1059.001,PowerShell encoded command
+ps_download,55,T1059.001,PowerShell download cradle
+ps_hidden,50,T1059.001,PowerShell hidden window
+ntdsutil_ifm,80,T1003.003,NTDS.dit extraction
+netsh_portproxy,55,T1090,Netsh port forwarding
+wevtutil_clear,65,T1070.001,Security log clearing
+mshta_url,60,T1218.005,MSHTA loading remote HTA
+regsvr32_scrobj,65,T1218.010,Regsvr32 Squiblydoo
+wmic_remote,45,T1047,WMIC remote execution
+bitsadmin_transfer,50,T1197,Bitsadmin file transfer
